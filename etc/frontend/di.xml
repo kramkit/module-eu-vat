@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="Magento\Checkout\Block\Checkout\LayoutProcessor"><plugin name="kramkit_euvat_checkout_fields" type="KramKit\EuVat\Plugin\LayoutProcessor" sortOrder="9999"/></type>
+    <type name="Magento\Checkout\Block\Onepage">
+        <plugin name="kramkit_euvat_layout_scope" type="KramKit\EuVat\Plugin\Storefront\LayoutSnapshot" sortOrder="9998"/>
+        <plugin name="kramkit_euvat_checkout_json" type="KramKit\EuVat\Plugin\LayoutProcessor" sortOrder="9999"/>
+    </type>
+    <type name="Magento\Framework\Serialize\Serializer\JsonHexTag">
+        <plugin name="kramkit_euvat_layout_snapshot" type="KramKit\EuVat\Plugin\Storefront\LayoutSnapshot" sortOrder="-1000"/>
+    </type>
+    <type name="Hyva\Checkout\Model\Form\EntityField\EavEntityAddress\VatIdAttributeField"><plugin name="kramkit_euvat_hyva_field" type="KramKit\EuVat\Plugin\Storefront\HyvaVatField"/></type>
+    <type name="Magento\Tax\Model\Config">
+        <plugin name="kramkit_vat_display" type="KramKit\EuVat\Plugin\Pricing\Display" sortOrder="100"/>
+    </type>
+    <type name="Magento\Customer\Helper\Address">
+        <plugin name="kramkit_vat_visibility" type="KramKit\EuVat\Plugin\Storefront\AddressVisibility"/>
+    </type>
+    <type name="Magento\Tax\Model\TaxConfigProvider">
+        <plugin name="kramkit_vat_billing_refresh" type="KramKit\EuVat\Plugin\Storefront\Checkout"/>
+    </type>
+</config>

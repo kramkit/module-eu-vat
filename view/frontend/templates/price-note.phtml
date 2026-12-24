@@ -1,0 +1,8 @@
+<?php
+/** @var \KramKit\EuVat\Block\Storefront\PriceNote $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$note = $block->note();
+?>
+<?php if ($note !== ''): ?>
+    <p class="kramkit-vat-price"><small><?= $escaper->escapeHtml($note) ?></small></p>
+<?php endif; ?>

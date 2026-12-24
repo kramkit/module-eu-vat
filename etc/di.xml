@@ -1,0 +1,47 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="Magento\Framework\Console\CommandList">
+        <arguments><argument name="commands" xsi:type="array">
+            <item name="kramkit_vat_audit" xsi:type="object">KramKit\EuVat\Console\AuditCommand</item>
+            <item name="kramkit_vat_setup" xsi:type="object">KramKit\EuVat\Console\SetupCommand</item>
+            <item name="kramkit_vat_review" xsi:type="object">KramKit\EuVat\Console\ReviewCommand</item>
+            <item name="kramkit_vat_diagnose" xsi:type="object">KramKit\EuVat\Console\DiagnosticsCommand</item>
+            <item name="kramkit_vat_alerts" xsi:type="object">KramKit\EuVat\Console\AlertsCommand</item>
+        </argument></arguments>
+    </type>
+    <type name="KramKit\EuVat\Plugin\QuoteTax">
+        <arguments><argument name="decisions" xsi:type="object">KramKit\EuVat\Model\Policy\QuoteDecision\Proxy</argument></arguments>
+    </type>
+    <type name="Magento\Quote\Model\Quote\TotalsCollector">
+        <plugin name="kramkit_vat_address" type="KramKit\EuVat\Plugin\QuoteTax" sortOrder="10"/>
+    </type>
+    <type name="Magento\Quote\Model\Quote">
+        <plugin name="kramkit_vat_class" type="KramKit\EuVat\Plugin\QuoteTax" sortOrder="90"/>
+    </type>
+    <type name="Magento\Quote\Model\QuoteManagement">
+        <plugin name="kramkit_vat_verify" type="KramKit\EuVat\Plugin\BeforeSubmit" sortOrder="90"/>
+    </type>
+    <type name="Magento\Customer\Api\AddressRepositoryInterface">
+        <plugin name="kramkit_vat_monitor" type="KramKit\EuVat\Plugin\MonitorAddress" sortOrder="100"/>
+    </type>
+    <type name="Magento\Tax\Model\Sales\Total\Quote\CommonTaxCollector">
+        <plugin name="kramkit_vat_shipping" type="KramKit\EuVat\Plugin\Pricing\ShippingClass" sortOrder="100"/>
+    </type>
+    <type name="Magento\Tax\Model\TaxCalculation">
+        <plugin name="kramkit_vat_split" type="KramKit\EuVat\Plugin\Pricing\SplitShipping" sortOrder="100"/>
+    </type>
+    <type name="Magento\Sales\Block\Order\Email\Items">
+        <plugin name="kramkit_vat_order_email" type="KramKit\EuVat\Plugin\OrderEmail"/>
+    </type>
+    <type name="Magento\Sales\Block\Order\Email\Invoice\Items">
+        <plugin name="kramkit_vat_invoice_email" type="KramKit\EuVat\Plugin\OrderEmail"/>
+    </type>
+    <type name="Magento\Sales\Block\Order\Email\Creditmemo\Items">
+        <plugin name="kramkit_vat_credit_email" type="KramKit\EuVat\Plugin\OrderEmail"/>
+    </type>
+    <type name="Magento\Tax\Model\Config">
+        <plugin name="kramkit_vat_net" type="KramKit\EuVat\Plugin\QuoteTax" sortOrder="90"/>
+    </type>
+    <preference for="KramKit\EuVat\Api\CheckInterface" type="KramKit\EuVat\Model\Check"/>
+    <preference for="KramKit\EuVat\Api\Data\ResultInterface" type="KramKit\EuVat\Model\Result"/>
+</config>

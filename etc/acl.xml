@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Acl/etc/acl.xsd">
+    <acl><resources><resource id="Magento_Backend::admin">
+        <resource id="Magento_Backend::stores">
+            <resource id="Magento_Backend::stores_settings">
+                <resource id="Magento_Config::config">
+                    <resource id="KramKit_EuVat::config" title="KramKit EU VAT settings" translate="title"/>
+                </resource>
+            </resource>
+            <resource id="KramKit_EuVat::diagnostics" title="View VAT diagnostics and test registry connections" translate="title"/>
+            <resource id="KramKit_EuVat::desk" title="View VAT Desk" translate="title">
+                <resource id="KramKit_EuVat::setup" title="Provision store tax rules" translate="title"/>
+                <resource id="KramKit_EuVat::check" title="Check VAT registrations" translate="title"/>
+                <resource id="KramKit_EuVat::export" title="Export VAT decisions" translate="title"/>
+            </resource>
+        </resource>
+    </resource></resources></acl>
+</config>

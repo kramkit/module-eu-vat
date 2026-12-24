@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="sales_order" resource="sales" engine="innodb">
+        <column xsi:type="text" name="kramkit_vat_decision" nullable="true" comment="VAT decision at placement"/>
+    </table>
+    <table name="kramkit_vat_review" resource="default" engine="innodb" comment="VAT address review schedule">
+        <column xsi:type="int" name="address_id" unsigned="true" nullable="false" comment="Customer Address"/>
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="false" comment="Store"/>
+        <column xsi:type="varchar" name="country" length="2" nullable="false" comment="Country"/>
+        <column xsi:type="varchar" name="status" length="20" nullable="false" comment="Last result"/>
+        <column xsi:type="varchar" name="previous_status" length="20" nullable="true" comment="Previous different result"/>
+        <column xsi:type="datetime" name="checked_at" nullable="true" comment="Last attempt UTC"/>
+        <column xsi:type="datetime" name="due_at" nullable="false" comment="Next attempt UTC"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="address_id"/><column name="store_id"/></constraint>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_VAT_REVIEW_ADDRESS_FK" table="kramkit_vat_review" column="address_id" referenceTable="customer_address_entity" referenceColumn="entity_id" onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_VAT_REVIEW_STORE_FK" table="kramkit_vat_review" column="store_id" referenceTable="store" referenceColumn="store_id" onDelete="CASCADE"/>
+        <index referenceId="KRAMKIT_VAT_REVIEW_DUE"><column name="store_id"/><column name="due_at"/></index>
+    </table>
+    <table name="kramkit_euvat_alert" resource="sales" engine="innodb" comment="VAT review email queue">
+        <column xsi:type="int" name="order_id" unsigned="true" nullable="false" comment="Order"/>
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="false" comment="Store view"/>
+        <column xsi:type="varchar" name="reason" length="16" nullable="false" comment="Registration outcome"/>
+        <column xsi:type="varchar" name="status" length="12" nullable="false" default="pending" comment="Delivery status"/>
+        <column xsi:type="smallint" name="attempts" unsigned="true" nullable="false" default="0" comment="Send attempts"/>
+        <column xsi:type="datetime" name="created_at" nullable="false" comment="Created UTC"/>
+        <column xsi:type="datetime" name="due_at" nullable="false" comment="Next attempt UTC"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY"><column name="order_id"/></constraint>
+        <constraint xsi:type="foreign" referenceId="KRAMKIT_EUVAT_ALERT_ORDER_FK" table="kramkit_euvat_alert" column="order_id" referenceTable="sales_order" referenceColumn="entity_id" onDelete="CASCADE"/>
+        <index referenceId="KRAMKIT_EUVAT_ALERT_DUE"><column name="store_id"/><column name="status"/><column name="due_at"/></index>
+    </table>
+</schema>

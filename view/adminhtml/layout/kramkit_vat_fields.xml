@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <head><script src="KramKit_EuVat::js/fields.js"/></head>
+    <body><referenceContainer name="after.body.start">
+        <block class="KramKit\EuVat\Block\Adminhtml\Desk" name="kramkit.vat.fields" template="KramKit_EuVat::fields.phtml" aclResource="KramKit_EuVat::check"/>
+    </referenceContainer></body>
+</page>

@@ -1,0 +1,7 @@
+# Order evidence audit
+
+Run `bin/magento kramkit:vat:audit --store=1` to summarize up to 500 of the most recently created orders for that store view. Use `--limit=1` through `--limit=5000` to choose another bound, and add `--json` for machine-readable output. The command reads stored order evidence and current store-scoped class settings. This read-only check runs without registry requests.
+
+The report counts absent evidence separately from corrupt or incomplete evidence. Orders placed before the module was enabled may have no evidence. Valid snapshots are grouped by their recorded registration status and route. Unknown status and route values are counted as `other`. For snapshots that recorded an applied customer class, the report compares the recorded class ID with the class currently configured for that route. A difference signals a change in configuration. Review the settings in effect at the time of sale. Unknown routes or invalid current settings are uncheckable.
+
+The zero-tax count covers applied snapshots whose recorded order tax amount has an absolute value below 0.005. Review these entries against the applicable rules and evidence. The report also counts applied snapshots whose tax amount is unavailable. It outputs aggregate counts only, without order or customer identifiers, VAT numbers, or the evidence's reference and note fields. It is not a full tax compliance audit and does not check historical tax rates, refunds, invoices, or external registrations.

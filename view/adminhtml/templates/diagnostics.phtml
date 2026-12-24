@@ -1,0 +1,116 @@
+<?php
+/** @var \Magento\Backend\Block\Template $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$stores = $block->getData('stores') ?? [];
+$id = (int)$block->getData('store_id');
+$report = $block->getData('report');
+$levels = ['ok' => __('OK'), 'info' => __('Info'), 'warning' => __('Warning'), 'error' => __('Error')];
+?>
+<div class="kk-diagnostics">
+    <?php if ($stores): ?>
+        <form class="kk-diag-scope" method="get" action="<?= $escaper->escapeUrl($block->getUrl('kramkitvatadmin/diagnostics/index')) ?>">
+            <label for="kk-diag-store"><?= $escaper->escapeHtml(__('Store view')) ?></label>
+            <select id="kk-diag-store" name="store" class="admin__control-select">
+                <?php foreach ($stores as $store): ?>
+                    <option value="<?= (int)$store->getId() ?>" <?= (int)$store->getId() === $id ? 'selected' : '' ?>>
+                        <?= $escaper->escapeHtml(__('%1 (%2)', $store->getName(), $store->getCode())) ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+            <button type="submit" class="action-secondary"><?= $escaper->escapeHtml(__('View report')) ?></button>
+            <?php if ($id && $block->getData('can_configure')): ?>
+                <a href="<?= $escaper->escapeUrl($block->getUrl('adminhtml/system_config/edit', ['section' => 'kramkit_euvat', 'store' => $id])) ?>">
+                    <?= $escaper->escapeHtml(__('Store settings')) ?>
+                </a>
+            <?php endif; ?>
+        </form>
+    <?php endif; ?>
+    <?php if ($block->getData('error')): ?>
+        <div class="message message-error" role="alert"><?= $escaper->escapeHtml($block->getData('error')) ?></div>
+    <?php endif; ?>
+    <?php if ($report): ?>
+        <?php $counts = $report['counts']; ?>
+        <div class="kk-diag-summary">
+            <div class="kk-diag-summary-heading">
+                <h2><?= $escaper->escapeHtml(__('Status overview')) ?></h2>
+                <p><?= $escaper->escapeHtml(__('Configuration and runtime checks for %1', $stores[$id]->getName())) ?></p>
+            </div>
+            <dl>
+                <div><dt><?= $escaper->escapeHtml(__('Checks passed')) ?></dt><dd><?= (int)$counts['ok'] ?></dd></div>
+                <div><dt><?= $escaper->escapeHtml(__('Warnings')) ?></dt><dd><?= (int)$counts['warning'] ?></dd></div>
+                <div><dt><?= $escaper->escapeHtml(__('Errors')) ?></dt><dd><?= (int)$counts['error'] ?></dd></div>
+            </dl>
+        </div>
+
+        <section class="kk-diag-card kk-diag-probes" aria-labelledby="kk-diag-probes-title">
+            <div class="kk-diag-probe-header">
+                <div>
+                    <h2 id="kk-diag-probes-title"><?= $escaper->escapeHtml(__('VIES connectivity')) ?></h2>
+                    <p><?= $escaper->escapeHtml(__('Test the Commission’s public REST status and SOAP definition from this server. These requests send no VAT numbers.')) ?></p>
+                </div>
+                <form method="post" action="<?= $escaper->escapeUrl($block->getUrl('kramkitvatadmin/diagnostics/probe')) ?>">
+                    <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->getData('form_key')) ?>">
+                    <input type="hidden" name="store" value="<?= $id ?>">
+                    <button class="action-primary" type="submit">
+                        <?= $escaper->escapeHtml($report['probes'] ? __('Run again') : __('Test connectivity')) ?>
+                    </button>
+                </form>
+            </div>
+            <?php if ($report['probes']): ?>
+                <div class="kk-diag-probe-results">
+                    <?php foreach ($report['probes'] as $probe): ?>
+                        <article>
+                            <h3><?= $escaper->escapeHtml($probe['label']) ?></h3>
+                            <span class="kk-diag-badge kk-diag-<?= $escaper->escapeHtmlAttr($probe['level']) ?>">
+                                <?= $escaper->escapeHtml($levels[$probe['level']]) ?>
+                            </span>
+                            <div><?= $escaper->escapeHtml($probe['value']) ?></div>
+                            <small>
+                                <?= $escaper->escapeHtml($probe['http_status'] === null
+                                    ? __('%1 ms', $probe['duration_ms'])
+                                    : __('HTTP %1 · %2 ms', $probe['http_status'], $probe['duration_ms'])) ?>
+                            </small>
+                            <?php if ($probe['action'] !== null): ?>
+                                <p><?= $escaper->escapeHtml($probe['action']) ?></p>
+                            <?php endif; ?>
+                        </article>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+        </section>
+
+        <div class="kk-diag-sections">
+            <?php foreach ($report['sections'] as $key => $section): ?>
+                <section class="kk-diag-card" aria-labelledby="kk-diag-<?= $escaper->escapeHtmlAttr($key) ?>">
+                    <h2 id="kk-diag-<?= $escaper->escapeHtmlAttr($key) ?>"><?= $escaper->escapeHtml($section['label']) ?></h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col"><?= $escaper->escapeHtml(__('Check')) ?></th>
+                                <th scope="col"><?= $escaper->escapeHtml(__('Result')) ?></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($section['checks'] as $check): ?>
+                                <tr>
+                                    <th scope="row"><?= $escaper->escapeHtml($check['label']) ?></th>
+                                    <td>
+                                        <div class="kk-diag-result">
+                                            <span class="kk-diag-badge kk-diag-<?= $escaper->escapeHtmlAttr($check['level']) ?>">
+                                                <?= $escaper->escapeHtml($levels[$check['level']]) ?>
+                                            </span>
+                                            <?= $escaper->escapeHtml($check['value']) ?>
+                                        </div>
+                                        <?php if ($check['action'] !== null): ?>
+                                            <p><?= $escaper->escapeHtml($check['action']) ?></p>
+                                        <?php endif; ?>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </section>
+            <?php endforeach; ?>
+        </div>
+    <?php endif; ?>
+</div>

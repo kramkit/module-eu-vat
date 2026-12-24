@@ -1,0 +1,10 @@
+<?php
+/** @var \KramKit\EuVat\Block\Assistant $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$settings = $block->getAssistantConfig();
+if ($settings === '{}') {
+    return;
+}
+?>
+<div hidden data-kramkit-vat-config="<?= /* @noEscape */ htmlspecialchars($settings, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>"></div>
+<script defer src="<?= $escaper->escapeUrl($block->getViewFileUrl('KramKit_EuVat::js/registration.js')) ?>"></script>

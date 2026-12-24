@@ -1,0 +1,12 @@
+type Mutation {
+    kramkitCheckVat(country: String, vat: String!): KramKitVatResult!
+        @resolver(class: "KramKit\\EuVat\\Model\\Resolver\\Check")
+        @doc(description: "Check a registration without changing a cart or customer record.")
+}
+
+type KramKitVatResult {
+    status: String!
+    message: String!
+    country: String!
+    checked_at: String!
+}

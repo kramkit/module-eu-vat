@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Sales:etc/pdf_file.xsd">
+    <totals>
+        <total name="kramkit_vat_note">
+            <title translate="true">VAT</title>
+            <source_field>tax_amount</source_field>
+            <model>KramKit\EuVat\Model\PdfNote</model>
+            <font_size>8</font_size>
+            <display_zero>true</display_zero>
+            <sort_order>900</sort_order>
+        </total>
+    </totals>
+</config>

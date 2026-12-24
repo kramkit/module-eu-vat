@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+    <menu>
+        <add id="KramKit_EuVat::desk" title="VAT Desk" translate="title" module="KramKit_EuVat" sortOrder="5" parent="Magento_Tax::sales_tax" action="kramkitvatadmin/desk/index" resource="KramKit_EuVat::desk"/>
+        <add id="KramKit_EuVat::diagnostics" title="VAT Diagnostics" translate="title" module="KramKit_EuVat" sortOrder="6" parent="Magento_Backend::stores" action="kramkitvatadmin/diagnostics/index" resource="KramKit_EuVat::diagnostics"/>
+    </menu>
+</config>

@@ -1,0 +1,13 @@
+{
+  "acl": "KramKit_EuVat::config",
+  "cache_types": ["block_html", "full_page"],
+  "fields": {
+    "product_note": {
+      "path": "kramkit_euvat/pricing/product_note",
+      "title": "Explain how VAT is displayed on product pages",
+      "scopes": ["default", "websites", "stores"],
+      "value": true,
+      "reason": "On stores with EU VAT enabled, explain whether displayed product prices include VAT using the existing Magento price display mode."
+    }
+  }
+}

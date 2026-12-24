@@ -1,0 +1,132 @@
+<?php
+/** @var \KramKit\EuVat\Block\Adminhtml\Desk $block */
+/** @var \Magento\Framework\Escaper $escaper */
+use KramKit\EuVat\Model\RateBook;
+
+$store = $block->storeId();
+$origin = $block->settings->origin($store);
+$profile = $block->getData('profile') ?: 'destination';
+$rows = $block->getData('rows');
+$plan = $block->getData('plan');
+$products = $block->getData('products') ?: [];
+$view = $block->report->stores()[$store];
+?>
+<div class="kk-desk kk-setup">
+    <nav>
+        <a href="<?= $escaper->escapeUrl($block->link('index')) ?>"><?= $escaper->escapeHtml(__('← VAT Desk')) ?></a>
+        <a aria-current="page" href="<?= $escaper->escapeUrl($block->link('setup')) ?>"><?= $escaper->escapeHtml($view->getName()) ?></a>
+    </nav>
+    <header>
+        <div><small><?= $escaper->escapeHtml(__('Dispatch · %1', $origin ?: '—')) ?></small>
+            <strong><?= $escaper->escapeHtml($plan ? __('Review changes') : __('Build tax rules')) ?></strong>
+            <span><?= $escaper->escapeHtml(__('Store view %1', $store)) ?></span>
+        </div>
+        <?php if ($plan): ?>
+            <?php foreach (['create' => __('Create'), 'reuse' => __('Reuse'), 'conflict' => __('Conflicts')] as $key => $label): ?>
+                <div><small><?= $escaper->escapeHtml($label) ?></small><b><?= (int)$plan['counts'][$key] ?></b></div>
+            <?php endforeach; ?>
+        <?php else: ?>
+            <div><small><?= $escaper->escapeHtml(__('Step 1 of 2')) ?></small><strong><?= $escaper->escapeHtml(__('Markets & rates')) ?></strong></div>
+        <?php endif; ?>
+    </header>
+    <?php if ($plan): ?>
+        <section class="kk-result">
+            <h2><?= $escaper->escapeHtml(__('Changes for %1', $view->getName())) ?></h2>
+            <p><?= $escaper->escapeHtml($profile === 'origin' ? __('Every selected market uses the dispatch rates.') : __('Each market uses its own rates.')) ?></p>
+            <table><thead><tr>
+                <th><?= $escaper->escapeHtml(__('Store setting')) ?></th>
+                <th><?= $escaper->escapeHtml(__('Current ID')) ?></th>
+                <th><?= $escaper->escapeHtml(__('Proposed class')) ?></th>
+            </tr></thead><tbody>
+            <?php foreach ($plan['mappings'] as $path => $map): ?>
+                <tr><td><?= $escaper->escapeHtml($path) ?></td><td><?= (int)$map['current'] ?></td><td><?= $escaper->escapeHtml($map['target']) ?></td></tr>
+            <?php endforeach; ?>
+            </tbody></table>
+            <?php foreach (['classes' => __('Tax classes'), 'rates' => __('Rates'), 'rules' => __('Rules')] as $type => $label): ?>
+                <details <?= $plan['counts']['conflict'] || $type === 'rates' ? 'open' : '' ?>>
+                    <summary><?= $escaper->escapeHtml(__('%1 · %2', $label, count($plan['resources'][$type]))) ?></summary>
+                    <table><tbody>
+                    <?php foreach ($plan['resources'][$type] as $entry): ?>
+                        <tr><td><?= $escaper->escapeHtml($entry['name']) ?></td>
+                            <td><?= isset($entry['rate']) ? (float)$entry['rate'] . '%' : '' ?></td>
+                            <td><?= $escaper->escapeHtml($entry['action']) ?></td>
+                            <td><?= $escaper->escapeHtml($entry['reason'] ?: '') ?></td></tr>
+                    <?php endforeach; ?>
+                    </tbody></table>
+                </details>
+            <?php endforeach; ?>
+            <?php if ($plan['counts']['conflict']): ?>
+                <p role="alert"><?= $escaper->escapeHtml(__('Resolve conflicts in Magento and preview again. No changes were saved.')) ?></p>
+            <?php elseif (!empty($plan['settings']['general/apply'])): ?>
+                <p role="alert"><?= $escaper->escapeHtml(__('Turn off automatic class selection for this view before changing tax mappings.')) ?></p>
+            <?php else: ?>
+                <p><?= $escaper->escapeHtml(__('This creates global Magento tax resources with store-specific names and writes four settings for this view. Product assignments and automatic class selection stay unchanged.')) ?></p>
+                <form method="post" action="<?= $escaper->escapeUrl($block->link('setup')) ?>">
+                    <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>">
+                    <input type="hidden" name="fingerprint" value="<?= $escaper->escapeHtmlAttr($plan['fingerprint']) ?>">
+                    <input type="hidden" name="profile" value="<?= $escaper->escapeHtmlAttr($profile) ?>">
+                    <?php foreach ($products as $type => $id): ?>
+                        <input type="hidden" name="products[<?= $escaper->escapeHtmlAttr($type) ?>]" value="<?= (int)$id ?>">
+                    <?php endforeach; ?>
+                    <?php foreach ($plan['rates'] as $country => $rates): ?>
+                        <?php foreach (['include' => 1] + $rates as $key => $value): ?>
+                            <input type="hidden" name="rates[<?= $escaper->escapeHtmlAttr($country) ?>][<?= $escaper->escapeHtmlAttr($key) ?>]" value="<?= $escaper->escapeHtmlAttr($value) ?>">
+                        <?php endforeach; ?>
+                    <?php endforeach; ?>
+                    <label class="kk-tick"><input type="checkbox" name="confirmed" required value="1"><?= $escaper->escapeHtml(__('I verified the rates, coverage and replacement of the displayed store mappings.')) ?></label>
+                    <button class="kk-main" name="step" value="apply" type="submit"><?= $escaper->escapeHtml(__('Apply reviewed changes')) ?></button>
+                </form>
+            <?php endif; ?>
+        </section>
+    <?php endif; ?>
+    <section>
+        <h2><?= $escaper->escapeHtml($plan ? __('Revise your selection') : __('Choose the rate basis')) ?></h2>
+        <p><?= $escaper->escapeHtml(__('Include your dispatch country. Standard rates are editable starting points from 13 July 2026. A blank reduced field uses the standard rate. Verify product eligibility, territories and current rates before applying.')) ?>
+            <a href="https://europa.eu/youreurope/business/finance-and-tax/vat/vat-rules-rates/index_en.htm" target="_blank" rel="noopener noreferrer"><?= $escaper->escapeHtml(__('Check EU rates ↗')) ?></a>
+        </p>
+        <form method="post" action="<?= $escaper->escapeUrl($block->link('setup')) ?>">
+            <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>">
+            <label><?= $escaper->escapeHtml(__('Rate basis')) ?>
+                <select name="profile">
+                    <option value="destination"><?= $escaper->escapeHtml(__('Destination · use each market’s rates')) ?></option>
+                    <option value="origin" <?= $profile === 'origin' ? 'selected' : '' ?>><?= $escaper->escapeHtml(__('Dispatch · apply the origin rates to all selected markets')) ?></option>
+                </select>
+            </label>
+            <h3><?= $escaper->escapeHtml(__('Product tax classes')) ?></h3>
+            <p><?= $escaper->escapeHtml(__('Link existing catalog classes or create separate ones. Each class must be different. The wizard leaves all product records untouched.')) ?></p>
+            <div class="kk-pairs">
+                <?php foreach (['standard' => __('Standard'), 'reduced' => __('Reduced')] as $type => $label): ?>
+                    <label><?= $escaper->escapeHtml($label) ?>
+                        <select name="products[<?= $escaper->escapeHtmlAttr($type) ?>]">
+                            <option value="0"><?= $escaper->escapeHtml(__('Dedicated store class')) ?></option>
+                            <?php foreach ($block->productClasses->getAllOptions() as $option): ?>
+                                <?php if ((int)$option['value'] > 0): ?>
+                                    <option value="<?= (int)$option['value'] ?>" <?= (int)$option['value'] === ($products[$type] ?? 0) ? 'selected' : '' ?>><?= $escaper->escapeHtml($option['label']) ?></option>
+                                <?php endif; ?>
+                            <?php endforeach; ?>
+                        </select>
+                    </label>
+                <?php endforeach; ?>
+            </div>
+            <h3><?= $escaper->escapeHtml(__('Markets')) ?></h3>
+            <div class="kk-markets">
+                <?php foreach (RateBook::STANDARD as $country => $rate): ?>
+                    <?php $code = $escaper->escapeHtmlAttr($country); ?>
+                    <fieldset>
+                        <legend><label class="kk-tick"><input type="checkbox" name="rates[<?= $code ?>][include]" value="1" <?= $rows === null || isset($rows[$country]) ? 'checked' : '' ?>>
+                            <?= $escaper->escapeHtml($country === $origin ? __('%1 · Dispatch', $country) : $country) ?></label></legend>
+                        <div class="kk-pairs">
+                            <?php foreach (['standard' => __('Standard %'), 'reduced' => __('Reduced %')] as $type => $label): ?>
+                                <label><?= $escaper->escapeHtml($label) ?>
+                                    <input type="number" step="0.0001" min="0" max="100" name="rates[<?= $code ?>][<?= $escaper->escapeHtmlAttr($type) ?>]"
+                                        value="<?= $escaper->escapeHtmlAttr($rows[$country][$type] ?? ($type === 'standard' ? $rate : '')) ?>">
+                                </label>
+                            <?php endforeach; ?>
+                        </div>
+                    </fieldset>
+                <?php endforeach; ?>
+            </div>
+            <button type="submit" class="kk-main" name="step" value="preview"><?= $escaper->escapeHtml(__('Preview rules and mappings')) ?></button>
+        </form>
+    </section>
+</div>

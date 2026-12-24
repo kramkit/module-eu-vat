@@ -1,0 +1,14 @@
+.kramkit-vat-assistant { border-left: 3px solid #90a5bb; margin-top: 10px; padding: 2px 0 2px 12px; color: #43576b; font-size: 13px; line-height: 1.45; }
+.kramkit-vat-assistant[hidden] { display: none; }
+.kramkit-vat-assistant[data-state] { font-weight: 600; background: #f5faf9; padding: 9px 12px; border-radius: 0 6px 6px 0; }
+.kramkit-vat-assistant[data-state="valid"] { border-color: #16835d; color: #126344; }
+.kramkit-vat-assistant[data-state="invalid"], .kramkit-vat-assistant[data-state="malformed"], .kramkit-vat-assistant[data-state="mismatch"] { border-color: #b94736; color: #962e20; }
+.kramkit-vat-assistant[data-state="unavailable"], .kramkit-vat-assistant[data-state="limited"] { border-color: #a76b16; color: #744700; }
+.kramkit-vat-assistant .kramkit-vat-offer { margin-top: 8px; }
+.kramkit-vat-assistant .kramkit-vat-retry { margin-top: 8px; min-height: 40px; }
+.kramkit-vat-assistant .kramkit-vat-retry:disabled { cursor: wait; border-color: currentColor; color: #65532d; }
+.kramkit-vat-assistant [role="status"][aria-busy="true"] { font-style: italic; }
+.kramkit-vat-assistant button { background: #fff; border: 1px solid #16835d; border-radius: 6px; color: #126344; cursor: pointer; font-weight: 600; padding: 7px 12px; }
+.kramkit-vat-assistant button:hover { background: #e5f5ee; }
+.kramkit-vat-assistant button:focus-visible, .kramkit-vat-assistant input:focus-visible { outline: 3px solid #2876df; outline-offset: 3px; }
+.kramkit-vat-assistant label { display: block; font-weight: 400; overflow-wrap: anywhere; margin: 8px 0; }

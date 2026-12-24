@@ -1,0 +1,18 @@
+<?php
+/** @var \KramKit\EuVat\Block\Adminhtml\Desk $block */
+/** @var \Magento\Framework\Escaper $escaper */
+?>
+<?php if ($block->allowed('desk') && $block->allowed('check')): ?>
+    <template id="kramkit-vat-lookup">
+        <div class="admin__field-note">
+            <select aria-label="<?= $escaper->escapeHtmlAttr(__('Check VAT using store view')) ?>">
+                <?php foreach ($block->report->stores() as $id => $store): ?>
+                    <?php if ($block->settings->enabled((int)$id)): ?>
+                        <option value="<?= $escaper->escapeUrl($block->link('index', ['store' => (int)$id])) ?>"><?= $escaper->escapeHtml($store->getName()) ?></option>
+                    <?php endif; ?>
+                <?php endforeach; ?>
+            </select>
+            <button type="button" class="action-secondary" data-key="<?= $escaper->escapeHtmlAttr($block->getFormKey()) ?>"><?= $escaper->escapeHtml(__('Check in VAT Desk ↗')) ?></button>
+        </div>
+    </template>
+<?php endif; ?>

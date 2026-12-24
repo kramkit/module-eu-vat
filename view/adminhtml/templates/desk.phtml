@@ -1,0 +1,142 @@
+<?php
+/** @var \KramKit\EuVat\Block\Adminhtml\Desk $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$store = $block->storeId();
+$settings = $block->settings;
+$counts = $block->report->counts($store);
+$confirmed = (int)($counts['valid'] ?? 0);
+$attention = array_sum($counts) - $confirmed - (int)($counts['empty'] ?? 0);
+$filter = (string)$block->getRequest()->getParam('filter', 'all');
+$page = max(1, min(100000, (int)$block->getRequest()->getParam('p', 1)));
+$rows = $block->report->reviews($store, $filter, $page);
+$orders = $block->report->orders($store);
+$test = $block->getData('outcome');
+$registry = $block->getData('registration');
+$enabled = $settings->enabled($store);
+$canCheck = $enabled && $block->allowed('check');
+$mode = !$enabled ? __('Disabled') : ($settings->flag('general/apply', $store) ? __('Class selection on') : __('Observe only'));
+$key = $block->getFormKey();
+?>
+<div class="kk-desk">
+    <nav aria-label="<?= $escaper->escapeHtmlAttr(__('Store views')) ?>">
+        <?php foreach ($block->report->stores() as $id => $view): ?>
+            <a href="<?= $escaper->escapeUrl($block->link('index', ['store' => $id])) ?>"
+               <?= (int)$id === $store ? 'aria-current="page"' : '' ?>><?= $escaper->escapeHtml($view->getName()) ?></a>
+        <?php endforeach; ?>
+        <?php if ($block->allowed('setup')): ?>
+            <a href="<?= $escaper->escapeUrl($block->link('setup')) ?>"><?= $escaper->escapeHtml(__('Build tax rules')) ?></a>
+        <?php endif; ?>
+        <?php if ($block->allowed('config')): ?>
+            <a class="kk-right" href="<?= $escaper->escapeUrl($block->getUrl('adminhtml/system_config/edit', ['section' => 'kramkit_euvat', 'store' => $store])) ?>"><?= $escaper->escapeHtml(__('Configure this view →')) ?></a>
+        <?php endif; ?>
+    </nav>
+    <header>
+        <div><small><?= $escaper->escapeHtml(__('Dispatch · %1', $settings->origin($store) ?: '—')) ?></small>
+            <strong><?= $escaper->escapeHtml($mode) ?></strong>
+            <span><?= $escaper->escapeHtml($settings->flag('validation/online', $store) ? __('Online checks configured') : __('Format checks only')) ?></span>
+        </div>
+        <?php foreach ([[__('Saved addresses'), array_sum($counts)], [__('Confirmed'), $confirmed], [__('To review'), $attention]] as [$label, $n]): ?>
+            <div><small><?= $escaper->escapeHtml($label) ?></small><b><?= (int)$n ?></b></div>
+        <?php endforeach; ?>
+    </header>
+    <div class="kk-columns">
+        <section>
+            <h2><?= $escaper->escapeHtml(__('Test a route')) ?></h2>
+            <p><?= $escaper->escapeHtml(__('Use a hypothetical registration to preview the class. No lookup or order is created.')) ?></p>
+            <form method="post" action="<?= $escaper->escapeUrl($block->link('index')) ?>">
+                <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($key) ?>">
+                <div class="kk-pairs">
+                    <label><?= $escaper->escapeHtml(__('Delivery country')) ?><input name="destination" placeholder="DE" required pattern="[a-zA-Z]{2}" maxlength="2"></label>
+                    <label><?= $escaper->escapeHtml(__('Postcode')) ?><input name="postcode" placeholder="10115" maxlength="20"></label>
+                    <label><?= $escaper->escapeHtml(__('Registration country')) ?><input name="country" placeholder="DE" pattern="[a-zA-Z]{2}" maxlength="2"></label>
+                    <label><?= $escaper->escapeHtml(__('Registry result')) ?><select name="status">
+                        <?php foreach (['valid' => __('Confirmed'), 'empty' => __('No number'), 'invalid' => __('Invalid'), 'unavailable' => __('Unavailable'), 'mismatch' => __('Country mismatch')] as $value => $label): ?>
+                            <option value="<?= $escaper->escapeHtmlAttr($value) ?>"><?= $escaper->escapeHtml($label) ?></option>
+                        <?php endforeach; ?>
+                    </select></label>
+                    <label><?= $escaper->escapeHtml(__('Goods value in GBP (GB) or EUR (EU)')) ?><input type="number" step="0.01" min="0" name="amount"></label>
+                    <label><?= $escaper->escapeHtml(__('Order contents')) ?><select name="virtual"><option value="0"><?= $escaper->escapeHtml(__('Goods')) ?></option><option value="1"><?= $escaper->escapeHtml(__('Virtual only')) ?></option></select></label>
+                </div>
+                <button class="kk-main"><?= $escaper->escapeHtml(__('Preview decision')) ?></button>
+            </form>
+        </section>
+        <section class="kk-result">
+            <h2><?= $escaper->escapeHtml($test ? ($registry ? __('Registry result') : __('Preview result')) : __('Check a registration')) ?></h2>
+            <?php if ($test): ?>
+                <div class="kk-journey"><b><?= $escaper->escapeHtml($test['origin'] ?: '—') ?></b><span><?= $escaper->escapeHtml($test['status']) ?></span><b><?= $escaper->escapeHtml($test['destination']) ?></b></div>
+                <h3><?= $escaper->escapeHtml($block->describe($test['route'])) ?></h3>
+                <p><?= $escaper->escapeHtml($test['applied'] ? __('Use %1', $test['class_name']) : __('Keep the Magento customer group class.')) ?></p>
+                <?php if (!$test['applied'] && $test['class']): ?><p><?= $escaper->escapeHtml(__('Configured but inactive · %1', $test['class_name'])) ?></p><?php endif; ?>
+                <?php if (isset($test['limit'])): ?><p><?= $escaper->escapeHtml(__('%1 %2 compared with %3', $test['currency'], $test['amount'], $test['limit'])) ?></p><?php endif; ?>
+                <?php foreach (['name','address','reference','checked_at'] as $field): ?>
+                    <?php if (!empty($registry[$field]) && $registry[$field] !== '---'): ?><p><?= $escaper->escapeHtml($registry[$field]) ?></p><?php endif; ?>
+                <?php endforeach; ?>
+            <?php else: ?>
+                <p><?= $escaper->escapeHtml(__('Use a prefixed number. A fresh check bypasses saved results. Registry details appear only when supplied.')) ?></p>
+            <?php endif; ?>
+            <?php if ($canCheck): ?>
+                <form method="post" action="<?= $escaper->escapeUrl($block->link('index')) ?>">
+                    <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($key) ?>">
+                    <input type="hidden" name="action_type" value="lookup">
+                    <label><?= $escaper->escapeHtml(__('VAT number')) ?><input name="vat" autocomplete="off" maxlength="64" required></label>
+                    <button><?= $escaper->escapeHtml(__('Check registration')) ?></button>
+                </form>
+            <?php elseif (!$enabled): ?><p><?= $escaper->escapeHtml(__('Enable EU VAT in this store view to make live checks.')) ?></p><?php endif; ?>
+        </section>
+    </div>
+    <section>
+        <h2><?= $escaper->escapeHtml(__('Address reviews')) ?></h2>
+        <nav>
+            <?php foreach (['all' => __('All'), 'attention' => __('Needs review'), 'changed' => __('Changed'), 'due' => __('Due now')] as $value => $label): ?>
+                <a href="<?= $escaper->escapeUrl($block->link('index', ['filter' => $value])) ?>" <?= $filter === $value ? 'aria-current="page"' : '' ?>><?= $escaper->escapeHtml($label) ?></a>
+            <?php endforeach; ?>
+        </nav>
+        <?php if (!$rows): ?>
+            <p><?= $escaper->escapeHtml($settings->flag('review/watch', $store) ? __('No addresses match this view.') : __('Monitoring is off. Enable it to schedule checks when an address is saved.')) ?></p>
+        <?php else: ?>
+            <table><thead><tr>
+                <?php foreach ([__('Address'), __('Country'), __('Previous'), __('Current'), __('Checked · UTC'), __('Next · UTC'), __('Action')] as $label): ?><th><?= $escaper->escapeHtml($label) ?></th><?php endforeach; ?>
+            </tr></thead><tbody>
+            <?php foreach (array_slice($rows, 0, 20) as $row): ?>
+                <tr><?php foreach (['address_id','country','previous_status','status','checked_at','due_at'] as $field): ?><td><?= $escaper->escapeHtml($row[$field] ?: '—') ?></td><?php endforeach; ?>
+                    <td><?php if ($canCheck && $settings->flag('review/watch', $store)): ?>
+                        <form method="post" action="<?= $escaper->escapeUrl($block->link('refresh')) ?>">
+                            <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($key) ?>">
+                            <input type="hidden" name="address_id" value="<?= (int)$row['address_id'] ?>">
+                            <button><?= $escaper->escapeHtml(__('Recheck')) ?></button>
+                        </form>
+                    <?php endif; ?></td></tr>
+            <?php endforeach; ?>
+            </tbody></table>
+        <?php endif; ?>
+        <?php foreach ([-1 => __('Previous page'), 1 => __('Next page')] as $step => $label): ?>
+            <?php if (($step < 0 && $page > 1) || ($step > 0 && count($rows) > 20)): ?>
+                <a href="<?= $escaper->escapeUrl($block->link('index', ['filter' => $filter, 'p' => $page + $step])) ?>"><?= $escaper->escapeHtml($label) ?></a>
+            <?php endif; ?>
+        <?php endforeach; ?>
+    </section>
+    <section>
+        <h2><?= $escaper->escapeHtml(__('Recent order decisions')) ?></h2>
+        <?php if (!$orders): ?><p><?= $escaper->escapeHtml(__('New orders will show their route, evidence and tax here.')) ?></p>
+        <?php else: ?>
+            <table><thead><tr>
+                <?php foreach ([__('Order'), __('Placed · UTC'), __('Route'), __('Registration'), __('Class'), __('Tax')] as $label): ?><th><?= $escaper->escapeHtml($label) ?></th><?php endforeach; ?>
+            </tr></thead><tbody>
+            <?php foreach ($orders as $row): $d = $row['decision']; ?>
+                <tr><td><a href="<?= $escaper->escapeUrl($block->getUrl('sales/order/view', ['order_id' => $row['entity_id']])) ?>"><?= $escaper->escapeHtml($row['increment_id']) ?></a></td>
+                    <td><?= $escaper->escapeHtml($row['created_at']) ?></td>
+                    <td><?= $escaper->escapeHtml(($d['origin'] ?? '') . ' → ' . ($d['destination'] ?? '') . ' · ' . $block->describe($d['route'] ?? '')) ?></td>
+                    <td><?= $escaper->escapeHtml($d['status'] ?? '') ?></td>
+                    <td><?= $escaper->escapeHtml(!empty($d['applied']) ? $d['class_name'] : __('Group default')) ?></td>
+                    <td><?= $escaper->escapeHtml($row['order_currency_code'] . ' ' . number_format((float)$row['tax_amount'], 2)) ?></td></tr>
+            <?php endforeach; ?>
+            </tbody></table>
+            <?php if ($block->allowed('export')): ?>
+                <form method="post" action="<?= $escaper->escapeUrl($block->link('export')) ?>">
+                    <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($key) ?>">
+                    <button><?= $escaper->escapeHtml(__('Download latest 5,000 decisions as CSV')) ?></button>
+                </form>
+            <?php endif; ?>
+        <?php endif; ?>
+    </section>
+</div>

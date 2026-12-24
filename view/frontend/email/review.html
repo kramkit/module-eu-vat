@@ -1,0 +1,8 @@
+<!--@subject {{trans "VAT review for %count order(s)" count=$count}} @-->
+<!--@vars {"var orders":"Order references and review reasons","var count":"Number of orders"} @-->
+{{template config_path="design/email/header_template"}}
+<h1>{{trans "Orders awaiting VAT review"}}</h1>
+<p>{{trans "Check the registration and the tax decision in Magento before shipping or invoicing these orders."}}</p>
+<pre style="white-space:pre-wrap;padding:16px;background:#edf7f6;color:#173c42">{{var orders|escape}}</pre>
+<p>{{trans "This message does not change order totals or prevent fulfillment."}}</p>
+{{template config_path="design/email/footer_template"}}

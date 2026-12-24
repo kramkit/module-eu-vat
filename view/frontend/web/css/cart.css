@@ -1,0 +1,9 @@
+.kramkit-vat-cart { background: #f5faf9; border: 1px solid #cddeda; border-radius: 14px; padding: 22px 24px; color: #173c44; margin: 24px 0; max-width: 640px; }
+.kramkit-vat-cart h2 { font-size: 1.26em; font-weight: 650; margin: 0 0 8px; }
+.kramkit-vat-cart label { display: block; font-weight: 600; margin-bottom: 6px; }
+.kramkit-vat-cart form { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(205px,100%),1fr)); gap: 0 16px; }
+.kramkit-vat-cart form .field { min-width: 0; margin: 16px 0; }
+.kramkit-vat-cart input, .kramkit-vat-cart select { max-width: 100%; width: 100%; background-color: #fff; border: 1px solid #99b1b5; border-radius: 6px; height: 42px; padding: 7px 12px; }
+.kramkit-vat-cart button.action.primary { justify-self: start; border: 1px solid #086c65; background: #086c65; color: #fff; padding: 10px 16px; border-radius: 6px; font-weight: 600; }
+.kramkit-vat-cart button.action.primary:hover { background: #153745; }
+.kramkit-vat-cart :focus-visible { outline: 3px solid #2876df; outline-offset: 3px; }

@@ -1,0 +1,19 @@
+<?php
+/** @var \Magento\Sales\Block\Adminhtml\Order\View\Info $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$data = json_decode((string)$block->getOrder()?->getData('kramkit_vat_decision'), true);
+?>
+<?php if ($data): ?>
+<section class="admin__page-section">
+    <div class="admin__page-section-title"><span class="title"><?= $escaper->escapeHtml(__('VAT at placement')) ?></span></div>
+    <div class="admin__page-section-content">
+        <p><strong><?= $escaper->escapeHtml(($data['origin'] ?: '—') . ' → ' . $data['destination']) ?></strong>
+            · <?= $escaper->escapeHtml($data['route']) ?> · <?= $escaper->escapeHtml($data['reason']) ?></p>
+        <p><?= $escaper->escapeHtml(__('Registration on %1 · %2', $data['address'], $data['status'])) ?>
+            <?= $escaper->escapeHtml($data['checked_at'] ? $data['checked_at'] . ' UTC' : '') ?>
+            <?= $escaper->escapeHtml($data['reference']) ?></p>
+        <p><?= $escaper->escapeHtml($data['applied'] ? __('Customer tax class · %1', $data['class_name']) : __('Magento group tax class')) ?></p>
+        <?php if (!empty($data['note'])): ?><p><?= $escaper->escapeHtml($data['note']) ?></p><?php endif; ?>
+    </div>
+</section>
+<?php endif; ?>

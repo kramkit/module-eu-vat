@@ -1,0 +1,22 @@
+<?php /** @var \KramKit\EuVat\Block\Storefront\Cart $block */ ?>
+<?php if ($block->isEnabled()): ?>
+<section class="kramkit-vat-cart" aria-labelledby="kramkit-vat-cart-title">
+    <h2 id="kramkit-vat-cart-title"><?= $block->escapeHtml(__('VAT estimate')) ?></h2>
+    <p><?= $block->escapeHtml(__('Apply a VAT number to your delivery estimate. For virtual orders, it applies to billing. This does not change your saved addresses.')) ?></p>
+    <form method="post" action="<?= $block->escapeUrl($block->getUrl('kramkitvat/cart/apply')) ?>">
+        <input type="hidden" name="form_key" value="<?= $block->escapeHtmlAttr($block->getFormKeyValue()) ?>">
+        <div class="field"><label for="kramkit-vat-country"><?= $block->escapeHtml(__('Country')) ?></label>
+            <select id="kramkit-vat-country" name="country" required>
+                <option value=""><?= $block->escapeHtml(__('Select a country')) ?></option>
+                <?php foreach ($block->getCountries() as $country): ?>
+                    <option value="<?= $block->escapeHtmlAttr($country['value']) ?>"><?= $block->escapeHtml($country['label']) ?></option>
+                <?php endforeach; ?>
+            </select>
+        </div>
+        <div class="field"><label for="kramkit-cart-vat"><?= $block->escapeHtml(__('VAT number')) ?></label>
+            <input id="kramkit-cart-vat" name="vat" data-kramkit-vat-input type="text" autocomplete="off">
+        </div>
+        <button type="submit" class="action primary"><span><?= $block->escapeHtml(__('Apply to estimate')) ?></span></button>
+    </form>
+</section>
+<?php endif; ?>

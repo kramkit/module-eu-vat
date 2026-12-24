@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <update handle="kramkit_euvat_assistant"/>
+    <head><css src="KramKit_EuVat::css/cart.css"/></head>
+    <body><referenceContainer name="content"><block class="KramKit\EuVat\Block\Storefront\Cart" name="kramkit.euvat.cart" template="KramKit_EuVat::cart.phtml" after="-"/></referenceContainer></body>
+</page>
