@@ -29,6 +29,15 @@ With live checks enabled, run `Test/Integration/session.php` on each disposable 
 
 Run `Test/Integration/diagnostics.php` for each store to verify the permissions declared on the Admin actions, report rendering and invalid form key rejection. It does not contact the registries.
 
+To check the Admin order view, replace 123 with the entity ID of an existing test order in a disposable en_US store. Run this command from the EU VAT module directory.
+
+```sh
+KRAMKIT_MAGENTO_ROOT=/path/to/magento KRAMKIT_TEST_DB=disposable KRAMKIT_ORDER_ID=123 \
+php Test/Integration/order-view.php
+```
+
+The fixture uses an in-memory copy of the order and temporary roles to render Magento's order information container. It checks escaped output and missing, incomplete or malformed VAT records. With KramKit Checkout Fields installed and enabled, it checks both sections and their independent permissions. It does not save the order or change any Admin account.
+
 Run `Test/Integration/sales.php` only with actual network isolation allowing the local disposable database, disabled mail transport, and `KRAMKIT_TEST_NETWORK=isolated` in addition to the earlier environment variables. The variable is an assertion and provides no isolation by itself. This fixture uses an offline payment and refund, restricts observers to order evidence and the review queue, checks a stored order through the audit service and renders both PDFs in memory. All database resources must share a transactional connection. Sequence counters can advance.
 
 Repeat with `KRAMKIT_TEST_ALERTS=yes` to exercise a review order, the email template, a simulated delivery failure and recovery with a test mailer. Use an empty queue. Verify actual delivery separately with a staging mail capture service.
@@ -51,6 +60,10 @@ The fixture submits five updates to the installed checkout, verifies separate VA
 ## Local verification scope
 
 The initial local pass used Magento Open Source 2.4.9, PHP 8.4, Magento Luma and Hyvä with Hyvä Checkout. It covered registration format feedback, cart country mismatches and estimate submission, shipping checkout feedback after an address update, separate billing forms after switching countries, product price notes, Magento DI compilation, a negative VIES response and cache reuse, an unavailable response, a synthetic positive route, a server-rendered Admin simulation, an anonymous REST permission denial, a service response serialization check, GraphQL format feedback and both store views in the integration fixture. The browser checks stopped before payment and no purchase was made. The follow-up release exercised live registered company suggestions and undo for shipping and separate billing on both themes, a 27-country Admin setup with rollback, native tax and display modes, order submission, invoice and credit memo totals, PDF generation and scoped evidence auditing. Tests used local storefronts and a separate network-restricted sales process. No real payment was taken. Live merchant gateways, production tax compliance, merchant-specific consultation references and delivered email remain unverified.
+
+### Checks for 1.2.4
+
+On Magento Open Source 2.4.9 with PHP 8.4.18 and compiled dependency injection, four offline orders retained their VAT decisions and encrypted answers with KramKit Checkout Fields 1.0.0 enabled. The Luma checkout enforced a required gift message. Guest REST requests covered an empty registration, a registration with online checks off, rejection of a missing required number and a mapped customer tax class. The Admin order page showed both sections and the original totals. No live registry or payment service was used.
 
 ### Checks for 1.2.3
 

@@ -1,5 +1,11 @@
 # Release notes
 
+## 1.2.4 · 2026-12-24
+
+- Fixed the Admin order view when Magento renders VAT information inside the additional information container. The VAT section reads the saved order decision without requiring a parent block.
+- Kept checkout answers visible when the VAT record is missing or unreadable. Each section respects its own Admin permission.
+- Added an integration test for the Magento order layout, including optional KramKit Checkout Fields coverage.
+
 ## 1.2.3 · 2026-12-22
 
 - Reduced checkout memory use by reusing the matching native address layout within its render call. Changed JSON and custom objects retain the fallback path.
