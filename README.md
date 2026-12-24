@@ -10,7 +10,7 @@ Open **Stores → VAT Diagnostics** to review store settings, class mappings and
 
 The package starts disabled. Install it first in a test shop with a database backup. This build was exercised on Magento Open Source 2.4.9 and PHP 8.4 with cURL, DOM, JSON and mbstring. Use compatible versions of PHP and Magento. No product key is required. Set up outbound HTTPS to the European Commission for VIES and optionally to the Norwegian register.
 
-Unpack the module contents in `app/code/KramKit/EuVat` with `registration.php` immediately inside that directory. For Composer deployments use the package name `kramkit/module-eu-vat` from your configured package repository. Use one installation method only.
+For a manual installation, install KramKit Core 0.1.x and its AI Assistant dependency first. Unpack the module contents in `app/code/KramKit/EuVat` with `registration.php` immediately inside that directory. For Composer deployments use the package name `kramkit/module-eu-vat` from your configured package repository. Use one installation method only.
 
 ```sh
 php bin/magento module:enable KramKit_EuVat
