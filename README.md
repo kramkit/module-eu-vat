@@ -1,5 +1,7 @@
 # KramKit EU VAT
 
+> [Guided demo](https://kramkit.com/extensions/eu-vat/#demo) · [Screenshots](https://kramkit.com/extensions/eu-vat/#extension-screenshots-title) · [Installation](https://kramkit.com/extensions/eu-vat/#installation) · [Check compatibility](https://kramkit.com/tools/compatibility/) · [Request a free assessment](https://kramkit.com/assessment/?service=install&module=eu-vat)
+
 KramKit EU VAT checks VAT registrations in Magento 2, selects a customer tax class for each delivery and records the decision when an order is placed. The merchant controls the tax rules and can test a route without changing a cart. The storefront supports standard Luma and Hyvä forms. Hyvä Checkout is optional.
 
 For a new store, use **VAT Desk → Build tax rules** to preview and provision destination or dispatch rates. You can reuse product classes and inspect conflicts before any write. Optional company suggestions let buyers select individual fields or undo changes. The order audit summarizes historical coverage and changes in class mappings without returning customer identifiers.
